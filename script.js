@@ -1,17 +1,16 @@
 
-
 // ---------- Données ----------
 // Une propriété "url" rend un jeu jouable (chemin vers son index.html).
 // Sans "url", le bouton affiche « Bientôt disponible ».
 const jeux = [
     { nom: "Super Mario", console: "NES",        image: "./images/mario.jpg" },
-    { nom: "Pokémon",     console: "Game Boy",   image: "./images/pokemon.jpg" },
+    { nom: "Pokémon", console: "Game Boy Advance", image: "./images/pokemon.jpg", url: "jeux/pokemon/index.html" },
     { nom: "Sonic",       console: "Mega Drive", image: "./images/sonic.jpg" },
     { nom: "Tetris",      console: "Game Boy",   image: "./images/tetris.jpg" },
     { nom: "Pac-Man",     console: "Arcade",     image: "./images/pacman.jpg" },
     { nom: "Zelda",       console: "SNES",       image: "./images/zelda.jpg" },
-    { nom: "Snake",           console: "Navigateur", image: "./images/snake.svg",      url: "jeux/snake.html" },
-{ nom: "Mini-Plateforme", console: "Navigateur", image: "./images/plateforme.svg", url: "jeux/test/plateform.html" }
+    { nom: "Snake",           console: "Navigateur", image: "./images/snake.svg",      url: "jeux/test/snake.html" },
+{ nom: "Mini-Plateforme", console: "Navigateur", image: "./images/plateforme.svg", url: "jeux/test/plateforme.html" }
 ];
 
 const titres = {
