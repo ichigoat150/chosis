@@ -11,7 +11,7 @@ const jeux = [
     { nom: "Zelda",       console: "SNES",       image: "./images/zelda.jpg" },
     { nom: "Snake",           console: "Navigateur", image: "./images/snake.svg",      url: "jeux/test/snake.html" },
 { nom: "Mini-Plateforme", console: "Navigateur", image: "./images/plateforme.svg", url: "jeux/test/plateforme.html" },
-{ nom: "Démo Arkanoid", console: "Game Boy Advance", image: "./images/plateforme.svg", url: "jeux/demo/index.html" },
+{ nom: "Démo Arkanoid", console: "Game Boy Advance", image: "./images/arkanoid.png", url: "jeux/demo/index.html" },
 ];
 
 const titres = {
