@@ -2,52 +2,179 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Démo GBA - Chosis Toi</title>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f5f5f3;
-      color: #222;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-
-    main {
-      max-width: 850px;
-      margin: 20px auto;
-      padding: 20px;
-      background: white;
-      border: 1px solid #ddd;
-    }
-
-    #game {
-      width: 100%;
-      height: 480px;
-      margin-top: 20px;
-      background: #111;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arkanoid - Chosis Toi</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #111827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+main { max-width: 650px; margin: auto; }
+h1 { color: #fbbf24; }
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 20px auto;
+  background: #080d1b;
+  border: 2px solid #64748b;
+  border-radius: 8px;
+  touch-action: none;
+}
+button {
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #fbbf24;
+  font-weight: bold;
+  cursor: pointer;
+}
+p { color: #cbd5e1; }
+</style>
 </head>
-
 <body>
-  <main>
-    <h1>Démo Game Boy Advance</h1>
-    <p>Bienvenue dans la zone de démonstration de Chosis Toi.</p>
-    <div id="game"></div>
-  </main>
+<main>
+<h1>ARKANOID</h1>
+<p>Score : <span id="score">0</span></p>
+<canvas id="game" width="480" height="600"></canvas>
+<button id="start">Jouer / Recommencer</button>
+<p>Déplace la barre avec les flèches, la souris ou ton doigt.</p>
+<p id="message">Appuie sur Jouer pour commencer !</p>
+</main>
 
-  <script>
-    EJS_player = "#game";
-    EJS_core = "gba";
-    EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-    EJS_gameName = "Démo GBA";
-    EJS_gameUrl = "";
-  </script>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("score");
+const message = document.getElementById("message");
 
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+let paddle, ball, bricks, score, running, keys = {};
+let animation;
+
+function reset() {
+  paddle = { x: 195, y: 565, w: 90, h: 12, speed: 7 };
+  ball = { x: 240, y: 540, dx: 3, dy: -4, r: 8 };
+  bricks = [];
+  score = 0;
+  running = true;
+  scoreText.textContent = score;
+  message.textContent = "Bonne partie !";
+
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 8; col++) {
+      bricks.push({
+        x: 15 + col * 57,
+        y: 55 + row * 28,
+        w: 51,
+        h: 18,
+        alive: true,
+        color: ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6"][row]
+      });
+    }
+  }
+
+  cancelAnimationFrame(animation);
+  draw();
+  loop();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 480, 600);
+
+  bricks.forEach(b => {
+    if (!b.alive) return;
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+  });
+
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fillStyle = "white";
+  ctx.fill();
+}
+
+function loop() {
+  if (!running) return;
+
+  if (keys.ArrowLeft) paddle.x -= paddle.speed;
+  if (keys.ArrowRight) paddle.x += paddle.speed;
+  paddle.x = Math.max(0, Math.min(480 - paddle.w, paddle.x));
+
+  ball.x += ball.dx;
+  ball.y += ball.dy;
+
+  if (ball.x < ball.r || ball.x > 480 - ball.r) ball.dx *= -1;
+  if (ball.y < ball.r) ball.dy *= -1;
+
+  if (
+    ball.dy > 0 &&
+    ball.y + ball.r >= paddle.y &&
+    ball.y - ball.r <= paddle.y + paddle.h &&
+    ball.x >= paddle.x &&
+    ball.x <= paddle.x + paddle.w
+  ) {
+    ball.dy = -Math.abs(ball.dy);
+    ball.dx = ((ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2)) * 4;
+  }
+
+  bricks.forEach(b => {
+    if (
+      b.alive &&
+      ball.x + ball.r > b.x &&
+      ball.x - ball.r < b.x + b.w &&
+      ball.y + ball.r > b.y &&
+      ball.y - ball.r < b.y + b.h
+    ) {
+      b.alive = false;
+      ball.dy *= -1;
+      score += 10;
+      scoreText.textContent = score;
+    }
+  });
+
+  if (bricks.every(b => !b.alive)) {
+    running = false;
+    message.textContent = "Bravo ! Tu as gagné !";
+  } else if (ball.y > 600) {
+    running = false;
+    message.textContent = "Perdu ! Réessaie !";
+  }
+
+  draw();
+  if (running) animation = requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown", e => {
+  keys[e.key] = true;
+  if (["ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
+});
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function movePaddle(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * 480 / rect.width;
+  paddle.x = Math.max(0, Math.min(480 - paddle.w, x - paddle.w / 2));
+}
+
+canvas.addEventListener("pointermove", e => {
+  if (running) movePaddle(e);
+});
+
+document.getElementById("start").addEventListener("click", reset);
+
+reset();
+running = false;
+cancelAnimationFrame(animation);
+message.textContent = "Appuie sur Jouer pour commencer !";
+</script>
 </body>
 </html>
