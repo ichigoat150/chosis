@@ -5,7 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pokémon - Chosis Toi</title>
-
   <style>
     body {
       margin: 0;
@@ -27,31 +26,66 @@
     #game {
       width: 100%;
       height: 480px;
-      max-width: 800px;
       margin: 20px auto;
       background: #111;
     }
+
+    input {
+      margin: 15px;
+      max-width: 100%;
+    }
   </style>
 </head>
-
 <body>
   <main>
     <h1>Pokémon</h1>
-    <p>Bienvenue dans Chosis Toi !</p>
+    <p>Choisis ton fichier de jeu Game Boy Advance (.gba).</p>
+
+    <input type="file" id="rom" accept=".gba,.zip">
 
     <div id="game"></div>
+    <p id="message">En attente du fichier de jeu…</p>
   </main>
 
   <script>
-    EJS_player = "#game";
-    EJS_core = "gba";
-    EJS_pathtodata =
-      "https://cdn.emulatorjs.org/stable/data/";
+    const romInput = document.getElementById("rom");
+    const message = document.getElementById("message");
 
-    EJS_gameName = "Jeu Game Boy Advance";
-    EJS_gameUrl = "";
+    romInput.addEventListener("change", function () {
+      const fichier = romInput.files[0];
+
+      if (!fichier) return;
+
+      if (!fichier.name.toLowerCase().endsWith(".gba")) {
+        message.textContent = "Sélectionne un fichier .gba.";
+        return;
+      }
+
+      message.textContent = "Chargement du jeu…";
+
+      window.EJS_player = "#game";
+      window.EJS_core = "gba";
+      window.EJS_pathtodata =
+        "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_gameName = fichier.name;
+      window.EJS_gameUrl = fichier;
+
+      const script = document.createElement("script");
+      script.src =
+        "https://cdn.emulatorjs.org/stable/data/loader.js";
+
+      script.onload = function () {
+        message.textContent = "Emulateur chargé.";
+      };
+
+      script.onerror = function () {
+        message.textContent =
+          "Impossible de charger l'émulateur. Réessaie.";
+      };
+
+      document.body.appendChild(script);
+      romInput.disabled = true;
+    });
   </script>
-
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>
