@@ -528,5 +528,51 @@ button:disabled {
         font-size: 10px;
         padding: 9px;
     }
+}/* Cartes de jeux : format compact */
+.games {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 16px;
+}
+
+.game-card {
+    min-width: 0;
+    padding: 10px;
+    border-radius: 14px;
+}
+
+.game-card img {
+    display: block;
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.game-card h3 {
+    font-size: 15px;
+    margin: 10px 0 4px;
+}
+
+.game-card p {
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.game-card button {
+    width: 100%;
+    padding: 8px 6px;
+    font-size: 12px;
+}
+
+@media (max-width: 380px) {
+    .games {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .game-card img {
+        height: 120px;
+    }
 }
 
